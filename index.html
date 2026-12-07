@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haven AI Studio (havenai.studio) — Dreamy Creative Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            haven: {
+              bg: '#0d0a1a',
+              surface: '#17122b',
+              surface2: '#221b3f',
+              lavender: '#b9a7dd',
+              rose: '#f7c8d0',
+              aurora: '#8cc9b8',
+              text: '#f6f3ff',
+              muted: '#b5add1'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --haven-bg: #0d0a1a;
+      --haven-surface: rgba(23, 18, 43, 0.78);
+      --haven-border: rgba(185, 167, 221, 0.2);
+      --haven-lavender: #b9a7dd;
+      --haven-rose: #f7c8d0;
+      --haven-aurora: #8cc9b8;
+      --haven-text: #f6f3ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--haven-bg);
+      color: var(--haven-text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient aurora & dreamy mist backdrop */
+    .haven-ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(185, 167, 221, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(247, 200, 208, 0.13), transparent 40%),
+        radial-gradient(circle at 65% 84%, rgba(140, 201, 184, 0.14), transparent 46%),
+        linear-gradient(160deg, #0d0a1a 0%, #120d24 52%, #0b0816 100%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: 0.42;
+      animation: driftOrb 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-orb.one {
+      width: 420px;
+      height: 420px;
+      top: -120px;
+      left: 18%;
+      background: rgba(185, 167, 221, 0.25);
+    }
+
+    .aurora-orb.two {
+      width: 360px;
+      height: 360px;
+      bottom: -90px;
+      right: 12%;
+      background: rgba(140, 201, 184, 0.22);
+      animation-delay: -6s;
+    }
+
+    .aurora-orb.three {
+      width: 310px;
+      height: 310px;
+      top: 42%;
+      left: 52%;
+      background: rgba(247, 200, 208, 0.16);
+      animation-delay: -11s;
+    }
+
+    @keyframes driftOrb {
+      0% {
+        transform: translate(0px, 0px) scale(1);
+      }
+      50% {
+        transform: translate(28px, -22px) scale(1.07);
+      }
+      100% {
+        transform: translate(-24px, 18px) scale(0.96);
+      }
+    }
+
+    .twinkle-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: #f6f3ff;
+      box-shadow: 0 0 8px rgba(247, 200, 208, 0.85);
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.35); }
+    }
+
+    /* Glassmorphic Haven cards */
+    .haven-glass {
+      background: rgba(23, 18, 43, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(185, 167, 221, 0.2);
+      box-shadow:
+        inset 0 1px 0 0 rgba(246, 243, 255, 0.08),
+        0 14px 40px -12px rgba(4, 2, 12, 0.75);
+    }
+
+    .haven-glass-subtle {
+      background: rgba(34, 27, 63, 0.56);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(185, 167, 221, 0.15);
+    }
+
+    /* Custom dreamy range sliders */
+    input[type="range"].haven-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(185, 167, 221, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].haven-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f7c8d0 0%, #b9a7dd 55%, #8cc9b8 100%);
+      border: 2px solid #0d0a1a;
+      box-shadow: 0 0 12px rgba(185, 167, 221, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].haven-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].haven-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f7c8d0 0%, #b9a7dd 55%, #8cc9b8 100%);
+      border: 2px solid #0d0a1a;
+      box-shadow: 0 0 12px rgba(185, 167, 221, 0.75);
+      cursor: pointer;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(13, 10, 26, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(185, 167, 221, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(247, 200, 208, 0.5);
+    }
+
+    .stage-wrapper:fullscreen {
+      background: #0d0a1a;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-haven-text selection:bg-haven-rose/30 selection:text-white">
+  <!-- Ambient Celestial Backdrop -->
+  <div class="haven-ambient-bg" aria-hidden="true">
+    <div class="aurora-orb one"></div>
+    <div class="aurora-orb two"></div>
+    <div class="aurora-orb three"></div>
+    <div id="starfield"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 haven-glass border-b border-haven-lavender/20 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-haven-rose via-haven-lavender to-haven-aurora p-[1px]">
+        <div class="w-full h-full rounded-[11px] bg-haven-bg flex items-center justify-center">
+          <svg class="w-5 h-5 text-haven-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3l1.9 4.8L19 9.7l-5.1 1.9L12 16.4l-1.9-4.8L5 9.7l5.1-1.9L12 3z" />
+            <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" />
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="font-serif text-lg font-bold leading-none tracking-wide text-white">Haven AI Studio</div>
+        <div class="text-[11px] font-mono text-haven-aurora">havenai.studio</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        id="mobile-audio-btn"
+        onclick="toggleAmbientAudio()"
+        class="px-2.5 py-1.5 rounded-lg haven-glass-subtle text-xs text-haven-aurora flex items-center gap-1.5"
+        title="Toggle Haven Ambient Pad"
+      >
+        <span>♪</span>
+        <span id="mobile-audio-label">Sound Off</span>
+      </button>
+      <button
+        onclick="toggleMobileSidebar()"
+        class="p-2 rounded-xl haven-glass-subtle text-haven-text hover:border-haven-rose/50"
+        aria-label="Open navigation menu"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div
+    id="mobile-sidebar-backdrop"
+    onclick="toggleMobileSidebar(false)"
+    class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs hidden lg:hidden"
+  ></div>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 flex min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside
+      id="left-sidebar"
+      class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 haven-glass border-r border-haven-lavender/20 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0"
+    >
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Brand Header -->
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-haven-rose via-haven-lavender to-haven-aurora p-[1.5px] shadow-lg shadow-haven-lavender/20">
+              <div class="w-full h-full rounded-[14px] bg-[#110c24] flex items-center justify-center relative overflow-hidden">
+                <svg class="w-6 h-6 text-haven-rose relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 2.5l2.2 5.4L20 10l-5.8 2.1L12 17.5l-2.2-5.4L4 10l5.8-2.1L12 2.5z" />
+                  <circle cx="18.5" cy="18.5" r="2.2" class="text-haven-aurora" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <h1 class="font-serif text-xl font-bold tracking-wide text-white leading-tight">Haven AI Studio</h1>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-haven-lavender/90">Dreamy Creative Suite</p>
+              <p class="text-[11px] font-mono text-haven-aurora/90 mt-0.5">havenai.studio</p>
+            </div>
+          </div>
+          <button
+            onclick="toggleMobileSidebar(false)"
+            class="lg:hidden p-1.5 rounded-lg text-haven-muted hover:text-white"
+            aria-label="Close menu"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Free AI Credits & Playground Status -->
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-haven-lavender/15 via-haven-rose/10 to-haven-aurora/15 border border-haven-lavender/25 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-haven-rose flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-haven-aurora animate-pulse"></span>
+              Unlimited Free Playground
+            </span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-haven-aurora/15 text-haven-aurora border border-haven-aurora/30">
+              ∞ Credits
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between pt-0.5">
+            <span class="text-xs text-haven-muted">Session Creations</span>
+            <span id="sidebar-gen-count" class="font-mono text-sm font-semibold text-white">4 generated</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-haven-bg/80 overflow-hidden">
+            <div class="h-full w-full bg-gradient-to-r from-haven-rose via-haven-lavender to-haven-aurora rounded-full opacity-80"></div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Studio navigation" class="space-y-1.5">
+          <div class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-widest text-haven-muted/80">
+            Workspace
+          </div>
+
+          <button
+            data-nav="stage"
+            onclick="switchView('stage')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2.5" y="4" width="19" height="14" rx="3" />
+              <polygon points="10.5,8.2 15.5,11 10.5,13.8" fill="currentColor" stroke="none" />
+              <path d="M8 21h8" stroke-linecap="round" />
+            </svg>
+            <span class="flex-1">Creation Stage</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-haven-rose/20 text-haven-rose">YT</span>
+          </button>
+
+          <button
+            data-nav="image-lab"
+            onclick="switchView('image-lab')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="flex-1">AI Image Lab</span>
+          </button>
+
+          <button
+            data-nav="video-studio"
+            onclick="switchView('video-studio')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2.5" y="5" width="14" height="14" rx="2.5" />
+              <path d="M16.5 10l5-3v10l-5-3v-4z" stroke-linejoin="round" />
+            </svg>
+            <span class="flex-1">AI Video Motion Studio</span>
+          </button>
+
+          <button
+            data-nav="graphics-forge"
+            onclick="switchView('graphics-forge')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 2l2.8 6.2L21 11l-6.2 2.8L12 20l-2.8-6.2L3 11l6.2-2.8L12 2z" stroke-linejoin="round" />
+            </svg>
+            <span class="flex-1">Graphics & Sticker Forge</span>
+          </button>
+
+          <button
+            data-nav="creations"
+            onclick="switchView('creations')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round" />
+              <circle cx="18.5" cy="18" r="2.5" />
+            </svg>
+            <span class="flex-1">My Creations & Timeline</span>
+            <span id="sidebar-library-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-haven-surface2 text-haven-lavender">4</span>
+          </button>
+        </nav>
+
+        <!-- Dreamy Ambient Synth Card -->
+        <div class="rounded-2xl p-3.5 haven-glass-subtle space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-haven-text flex items-center gap-1.5">
+              <span class="text-haven-aurora">✦</span> Haven Harmonic Pad
+            </span>
+            <button
+              id="sidebar-audio-toggle"
+              onclick="toggleAmbientAudio()"
+              class="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-haven-aurora/35 bg-haven-aurora/10 text-haven-aurora hover:bg-haven-aurora/20 transition"
+            >
+              Enable
+            </button>
+          </div>
+          <p class="text-[11px] text-haven-muted leading-relaxed">
+            Gentle Web Audio twilight chord & chime generator while you sculpt & scrub scenes.
+          </p>
+          <div class="flex items-center gap-2 pt-0.5">
+            <span class="text-[10px] font-mono text-haven-muted">Vol</span>
+            <input
+              id="audio-volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="35"
+              oninput="setAudioVolume(this.value)"
+              class="haven-slider"
+            />
+            <button
+              onclick="playCelestialChime()"
+              class="text-[10px] font-mono px-2 py-1 rounded bg-haven-rose/15 text-haven-rose hover:bg-haven-rose/25 transition shrink-0"
+              title="Play a soft chime"
+            >
+              Chime
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-haven-lavender/15 text-[11px] text-haven-muted flex items-center justify-between">
+        <span>Dreamy Haven v2.4</span>
+        <span class="font-mono text-haven-lavender">Procedural + Canvas</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-8 max-w-[1600px] mx-auto">
+      <!-- Top Studio Context Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span id="active-view-pill" class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-haven-lavender/15 text-haven-lavender border border-haven-lavender/30">
+              Creation Stage
+            </span>
+            <span class="text-xs text-haven-muted hidden sm:inline">• Twilight Lavender & Aurora Glass Studio</span>
+          </div>
+          <h2 id="active-view-heading" class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+            YouTube Creation Stage & Live Dream Editor
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            onclick="surpriseDreamPrompt()"
+            class="px-3.5 py-2 rounded-xl haven-glass-subtle hover:border-haven-rose/50 text-xs sm:text-sm font-medium text-haven-rose flex items-center gap-2 transition"
+          >
+            <span>✨</span>
+            <span>Surprise Dream Prompt</span>
+          </button>
+          <button
+            onclick="exportCurrentAsset()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-haven-rose/90 via-haven-lavender to-haven-aurora text-[#0d0a1a] font-semibold text-xs sm:text-sm shadow-lg shadow-haven-lavender/20 hover:opacity-95 transition flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" />
+            </svg>
+            <span>Export PNG</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: CREATION STAGE (YOUTUBE PLAYER + AI GENERATOR & EDITOR HUB)     -->
+      <!-- ===================================================================== -->
+      <section id="view-stage" class="studio-view space-y-6">
+        <div id="stage-layout-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left / Main Column: YouTube-Style Player + Creator Controls -->
+          <div id="player-column" class="xl:col-span-8 space-y-4">
+            <div id="yt-player-card" class="stage-wrapper haven-glass rounded-3xl p-3 sm:p-4 space-y-3">
+              <!-- Top Player Meta Bar (YouTube-inspired minimalist header) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-haven-aurora/15 text-haven-aurora border border-haven-aurora/30 shrink-0">
+                    <span id="player-mode-badge">MOTION SCENE</span>
+                  </span>
+                  <h3 id="player-asset-title" class="text-sm sm:text-base font-semibold text-white truncate">
+                    Moonlit Sanctuary Over Rosewater Clouds
+                  </h3>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] font-mono text-haven-muted">
+                  <span id="player-aspect-label">16:9</span>
+                  <span>•</span>
+                  <span id="player-style-label">Dreamy Haven</span>
+                </div>
+              </div>
+
+              <!-- Canvas Preview Stage -->
+              <div class="relative w-full min-h-[300px] sm:min-h-[390px] max-h-[560px] rounded-2xl bg-[#090614] border border-haven-lavender/20 flex items-center justify-center overflow-hidden p-3">
+                <div
+                  id="canvas-aspect-frame"
+                  class="relative w-full h-full max-w-full max-h-full flex items-center justify-center transition-all duration-300"
+                  style="aspect-ratio: 16 / 9; max-height: 490px;"
+                >
+                  <canvas
+                    id="haven-stage-canvas"
+                    width="1280"
+                    height="720"
+                    onpointerdown="handleCanvasPointerDown(event)"
+                    onpointermove="handleCanvasPointerMove(event)"
+                    onpointerup="handleCanvasPointerUp(event)"
+                    class="w-full h-full object-contain rounded-xl shadow-2xl cursor-grab active:cursor-grabbing touch-none"
+                  ></canvas>
+
+                  <!-- Subtle Corner Overlay HUD -->
+                  <div class="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
+                    <span id="canvas-live-pill" class="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider bg-black/55 backdrop-blur-md text-haven-rose border border-white/15">
+                      ● Dream Render Active
+                    </span>
+                  </div>
+                  <div class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-mono bg-black/55 backdrop-blur-md text-haven-text/85 border border-white/10">
+                    Drag text or sticker on stage
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom YouTube-Style Media Player Controls -->
+              <div class="rounded-2xl bg-haven-bg/85 border border-haven-lavender/20 p-3 sm:p-3.5 space-y-2.5">
+                <!-- Animated Scrubber Timeline -->
+                <div class="flex items-center gap-3">
+                  <span id="time-current" class="text-[11px] font-mono text-haven-lavender w-10 text-right shrink-0">00:00</span>
+                  <div class="relative flex-1 flex items-center">
+                    <div class="w-full h-2 rounded-full bg-haven-surface2 overflow-hidden pointer-events-none">
+                      <div
+                        id="scrubber-progress-fill"
+                        class="h-full bg-gradient-to-r from-haven-rose via-haven-lavender to-haven-aurora transition-[width] duration-75"
+                        style="width: 0%;"
+                      ></div>
+                    </div>
+                    <input
+                      id="timeline-scrubber"
+                      type="range"
+                      min="0"
+                      max="1000"
+                      value="0"
+                      oninput="scrubTimeline(this.value)"
+                      aria-label="Timeline scrubber"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
+                  <span id="time-total" class="text-[11px] font-mono text-haven-muted w-10 shrink-0">00:12</span>
+                </div>
+
+                <!-- Transport & Utility Row -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <!-- Left Controls -->
+                  <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button
+                      id="btn-play-pause"
+                      onclick="togglePlayPause()"
+                      class="px-3 py-1.5 rounded-xl bg-haven-lavender/20 hover:bg-haven-lavender/30 text-white border border-haven-lavender/30 text-xs font-semibold flex items-center gap-1.5 transition"
+                      title="Play / Pause (Space)"
+                    >
+                      <span id="play-pause-icon">❚❚</span>
+                      <span id="play-pause-text" class="hidden sm:inline">Pause</span>
+                    </button>
+
+                    <button
+                      onclick="restartTimeline()"
+                      class="p-2 rounded-xl hover:bg-haven-surface2 text-haven-muted hover:text-white transition"
+                      title="Restart Scene"
+                      aria-label="Restart Scene"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+
+                    <button
+                      onclick="toggleAmbientAudio()"
+                      class="px-2.5 py-1.5 rounded-xl hover:bg-haven-surface2 text-xs text-haven-aurora flex items-center gap-1.5 transition"
+                      title="Toggle Ambient Harmonic Sound"
+                    >
+                      <span id="player-sound-icon">🔇</span>
+                      <span id="player-sound-label" class="hidden md:inline font-mono text-[11px]">Ambient Off</span>
+                    </button>
+
+                    <div class="flex items-center gap-1 bg-haven-surface/70 border border-haven-lavender/15 rounded-xl px-2 py-1">
+                      <span class="text-[10px] font-mono text-haven-muted">Speed</span>
+                      <select
+                        id="playback-speed"
+                        onchange="setPlaybackSpeed(this.value)"
+                        aria-label="Playback speed"
+                        class="bg-transparent text-xs font-mono text-haven-rose focus:outline-none cursor-pointer"
+                      >
+                        <option value="0.5" class="bg-haven-surface">0.5x</option>
+                        <option value="1" selected class="bg-haven-surface">1x</option>
+                        <option value="1.25" class="bg-haven-surface">1.25x</option>
+                        <option value="1.5" class="bg-haven-surface">1.5x</option>
+                        <option value="2" class="bg-haven-surface">2x</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Right Controls -->
+                  <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button
+                      onclick="toggleTheaterMode()"
+                      class="px-2.5 py-1.5 rounded-xl haven-glass-subtle hover:border-haven-lavender/40 text-xs text-haven-lavender font-medium transition"
+                      title="Toggle Theater Wide Mode"
+                    >
+                      <span id="theater-btn-label">Theater</span>
+                    </button>
+                    <button
+                      onclick="toggleStageFullscreen()"
+                      class="p-2 rounded-xl haven-glass-subtle hover:border-haven-lavender/40 text-haven-text transition"
+                      title="Fullscreen Stage"
+                      aria-label="Fullscreen Stage"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button
+                      onclick="focusEditorDock()"
+                      class="px-3 py-1.5 rounded-xl bg-haven-rose/15 hover:bg-haven-rose/25 text-haven-rose border border-haven-rose/30 text-xs font-semibold transition"
+                    >
+                      Send to Editor
+                    </button>
+                    <button
+                      onclick="exportCurrentAsset()"
+                      class="px-3 py-1.5 rounded-xl bg-haven-aurora/20 hover:bg-haven-aurora/30 text-haven-aurora border border-haven-aurora/35 text-xs font-semibold transition"
+                    >
+                      Export Asset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Creator Action Strip: Save, Remix, Aspect Ratio & Style Presets -->
+            <div class="haven-glass rounded-2xl p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    id="btn-like-save"
+                    onclick="saveCurrentToCreations()"
+                    class="px-3.5 py-2 rounded-xl bg-haven-surface2 hover:bg-haven-rose/20 border border-haven-lavender/20 text-xs sm:text-sm font-medium text-white flex items-center gap-2 transition"
+                  >
+                    <span id="like-heart-icon" class="text-haven-rose">♡</span>
+                    <span>Save to Studio</span>
+                  </button>
+                  <button
+                    onclick="remixCurrentPrompt()"
+                    class="px-3.5 py-2 rounded-xl bg-haven-surface2 hover:bg-haven-lavender/20 border border-haven-lavender/20 text-xs sm:text-sm font-medium text-haven-lavender flex items-center gap-2 transition"
+                  >
+                    <span>↻</span>
+                    <span>Remix Prompt</span>
+                  </button>
+                  <button
+                    onclick="copyCurrentPrompt()"
+                    class="px-3 py-2 rounded-xl haven-glass-subtle hover:border-haven-aurora/40 text-xs font-mono text-haven-muted hover:text-white transition"
+                  >
+                    Copy Prompt
+                  </button>
+                </div>
+
+                <!-- Aspect Ratio Switcher -->
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-mono text-haven-muted mr-1">Ratio:</span>
+                  <button data-ratio="16:9" onclick="setAspectRatio('16:9')" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono transition">16:9</button>
+                  <button data-ratio="9:16" onclick="setAspectRatio('9:16')" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono transition">9:16</button>
+                  <button data-ratio="1:1" onclick="setAspectRatio('1:1')" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono transition">1:1</button>
+                  <button data-ratio="4:5" onclick="setAspectRatio('4:5')" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono transition">4:5</button>
+                </div>
+              </div>
+
+              <!-- Dreamy Style Preset Selector -->
+              <div class="pt-3 border-t border-haven-lavender/15">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-haven-muted mb-2">
+                  Haven Style Presets
+                </div>
+                <div id="style-preset-strip" class="flex flex-wrap gap-2">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Free AI Generation & Live Interactive Editor Dock -->
+          <div id="dock-column" class="xl:col-span-4 space-y-5">
+            <!-- Free AI Generator Dock -->
+            <div class="haven-glass rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-haven-aurora">Free Haven AI Engine</span>
+                  <h3 class="font-serif text-xl font-bold text-white">Generate Dream Creation</h3>
+                </div>
+                <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-haven-lavender/15 text-haven-lavender border border-haven-lavender/25">
+                  0 Cost • Instant
+                </span>
+              </div>
+
+              <!-- Generation Mode Tabs -->
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-haven-bg/80 border border-haven-lavender/15">
+                <button
+                  data-gen-mode="image"
+                  onclick="setGenerationMode('image')"
+                  class="gen-mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition"
+                >
+                  AI Image
+                </button>
+                <button
+                  data-gen-mode="video"
+                  onclick="setGenerationMode('video')"
+                  class="gen-mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition"
+                >
+                  AI Video
+                </button>
+                <button
+                  data-gen-mode="graphics"
+                  onclick="setGenerationMode('graphics')"
+                  class="gen-mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition"
+                >
+                  Graphics & Stickers
+                </button>
+              </div>
+
+              <!-- Prompt Input -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="dream-prompt-input" class="text-xs font-medium text-haven-lavender">Dream Prompt</label>
+                  <button
+                    type="button"
+                    onclick="surpriseDreamPrompt()"
+                    class="text-[11px] text-haven-rose hover:underline flex items-center gap-1"
+                  >
+                    <span>✨ Surprise Me</span>
+                  </button>
+                </div>
+                <textarea
+                  id="dream-prompt-input"
+                  rows="3"
+                  placeholder="Describe a dreamy moonlit sanctuary, floating glass islands, rosewater mist, or celestial sticker badge..."
+                  class="w-full rounded-xl bg-haven-bg/85 border border-haven-lavender/25 focus:border-haven-rose/60 focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder:text-haven-muted/60 resize-none"
+                >Moonlit sanctuary floating over rosewater clouds with aurora ribbons and glowing lotus lanterns</textarea>
+              </div>
+
+              <!-- Mood / Negative Tags -->
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-mono text-haven-muted">Atmospheric Mood Tags (click to toggle)</div>
+                <div id="mood-tags-container" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Generation Progress Bar -->
+              <div id="gen-progress-wrap" class="hidden space-y-1.5">
+                <div class="flex justify-between text-[11px] font-mono text-haven-aurora">
+                  <span id="gen-progress-label">Weaving aurora luminescence...</span>
+                  <span id="gen-progress-pct">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-haven-bg overflow-hidden border border-haven-lavender/20">
+                  <div
+                    id="gen-progress-bar"
+                    class="h-full bg-gradient-to-r from-haven-rose via-haven-lavender to-haven-aurora transition-all duration-100"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Generate Free CTA -->
+              <button
+                id="btn-generate-free"
+                onclick="runFreeGeneration()"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-haven-rose via-haven-lavender to-haven-aurora text-[#0d0a1a] font-bold text-sm shadow-lg shadow-haven-rose/20 hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2"
+              >
+                <span>✦</span>
+                <span id="generate-btn-label">Generate Free</span>
+              </button>
+            </div>
+
+            <!-- Live Interactive Editor Dock -->
+            <div id="live-editor-dock" class="haven-glass rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-haven-rose">Real-Time Canvas Sculptor</span>
+                  <h3 class="font-serif text-xl font-bold text-white">Live Dream Editor</h3>
+                </div>
+                <button
+                  onclick="resetEditorAdjustments()"
+                  class="text-xs font-mono px-2.5 py-1 rounded-lg bg-haven-surface2 hover:bg-haven-lavender/20 text-haven-lavender transition"
+                >
+                  Reset
+                </button>
+              </div>
+
+              <!-- Adjustment Sliders -->
+              <div class="space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Brightness</span>
+                    <span id="val-brightness" class="font-mono text-white">100%</span>
+                  </div>
+                  <input type="range" min="50" max="150" value="100" oninput="updateAdjustment('brightness', this.value)" class="haven-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Contrast</span>
+                    <span id="val-contrast" class="font-mono text-white">100%</span>
+                  </div>
+                  <input type="range" min="50" max="150" value="100" oninput="updateAdjustment('contrast', this.value)" class="haven-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Saturation</span>
+                    <span id="val-saturation" class="font-mono text-white">105%</span>
+                  </div>
+                  <input type="range" min="0" max="200" value="105" oninput="updateAdjustment('saturation', this.value)" class="haven-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Dreamy Bloom / Glow</span>
+                    <span id="val-bloom" class="font-mono text-haven-rose">35%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="35" oninput="updateAdjustment('bloom', this.value)" class="haven-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Hue Shift</span>
+                    <span id="val-hue" class="font-mono text-haven-lavender">0°</span>
+                  </div>
+                  <input type="range" min="-180" max="180" value="0" oninput="updateAdjustment('hue', this.value)" class="haven-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-haven-muted">Twilight Vignette</span>
+                    <span id="val-vignette" class="font-mono text-haven-aurora">30%</span>
+                  </div>
+                  <input type="range" min="0" max="90" value="30" oninput="updateAdjustment('vignette', this.value)" class="haven-slider" />
+                </div>
+              </div>
+
+              <!-- Sticker & Graphic Stamp Bar -->
+              <div class="pt-3 border-t border-haven-lavender/15 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-haven-lavender">Add Dream Sticker / Graphic</span>
+                  <button
+                    onclick="clearStageOverlays()"
+                    class="text-[11px] font-mono text-haven-muted hover:text-haven-rose transition"
+                  >
+                    Clear Overlays
+                  </button>
+                </div>
+                <div class="grid grid-cols-6 gap-1.5">
+                  <button onclick="addStickerOverlay('✦')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Starburst">✦</button>
+                  <button onclick="addStickerOverlay('🌙')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Crescent Moon">🌙</button>
+                  <button onclick="addStickerOverlay('🪷')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Lotus">🪷</button>
+                  <button onclick="addStickerOverlay('🦋')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Butterfly">🦋</button>
+                  <button onclick="addStickerOverlay('🫧')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Dream Bubble">🫧</button>
+                  <button onclick="addStickerOverlay('☄')" class="py-1.5 rounded-lg bg-haven-bg/80 hover:bg-haven-lavender/20 border border-haven-lavender/15 text-sm transition" title="Shooting Star">☄</button>
+                </div>
+              </div>
+
+              <!-- Text Overlay Controls -->
+              <div class="pt-3 border-t border-haven-lavender/15 space-y-2.5">
+                <label for="overlay-text-input" class="text-xs font-medium text-haven-lavender block">Add / Edit Dream Caption</label>
+                <div class="flex gap-2">
+                  <input
+                    id="overlay-text-input"
+                    type="text"
+                    placeholder="e.g., Lost in Moonlit Reverie"
+                    class="flex-1 rounded-xl bg-haven-bg/85 border border-haven-lavender/25 px-3 py-2 text-xs text-white placeholder:text-haven-muted/60 focus:border-haven-rose/60 focus:outline-none"
+                  />
+                  <button
+                    onclick="addTextOverlay()"
+                    class="px-3 py-2 rounded-xl bg-haven-lavender/20 hover:bg-haven-lavender/30 text-white text-xs font-semibold border border-haven-lavender/30 transition shrink-0"
+                  >
+                    + Add Text
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-mono text-haven-muted">Tint:</span>
+                    <button onclick="setTextTint('#f6f3ff')" class="w-5 h-5 rounded-full bg-[#f6f3ff] border border-white/40" title="Moonlight White"></button>
+                    <button onclick="setTextTint('#f7c8d0')" class="w-5 h-5 rounded-full bg-[#f7c8d0] border border-white/40" title="Rosewater"></button>
+                    <button onclick="setTextTint('#8cc9b8')" class="w-5 h-5 rounded-full bg-[#8cc9b8] border border-white/40" title="Aurora Mint"></button>
+                    <button onclick="setTextTint('#b9a7dd')" class="w-5 h-5 rounded-full bg-[#b9a7dd] border border-white/40" title="Soft Lavender"></button>
+                  </div>
+                  <select
+                    id="overlay-font-select"
+                    onchange="updateSelectedTextFont(this.value)"
+                    class="rounded-lg bg-haven-bg/85 border border-haven-lavender/20 px-2 py-1 text-[11px] text-haven-text focus:outline-none"
+                  >
+                    <option value="serif">Editorial Serif</option>
+                    <option value="sans">Modern Sans</option>
+                    <option value="mono">Celestial Mono</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: AI IMAGE LAB                                                  -->
+      <!-- ===================================================================== -->
+      <section id="view-image-lab" class="studio-view hidden space-y-6">
+        <div class="haven-glass rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-haven-rose">Still Dream Synthesis</span>
+              <h3 class="font-serif text-2xl font-bold text-white">AI Image Lab</h3>
+              <p class="text-sm text-haven-muted">Craft ethereal still artworks, album covers, and dreamy scenes — then load any piece directly into the YouTube Creation Stage.</p>
+            </div>
+            <button
+              onclick="loadLabPromptIntoStage('image')"
+              class="px-4 py-2.5 rounded-xl bg-haven-lavender/20 hover:bg-haven-lavender/30 border border-haven-lavender/35 text-xs font-semibold text-white transition"
+            >
+              Open Full Stage →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 space-y-3">
+              <textarea
+                id="imagelab-prompt"
+                rows="2"
+                class="w-full rounded-2xl bg-haven-bg/85 border border-haven-lavender/25 px-4 py-3 text-sm text-white focus:border-haven-rose/60 focus:outline-none"
+              >Floating glass greenhouse suspended in twilight mist with bioluminescent ferns and twin moons</textarea>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="setLabPresetPrompt('imagelab-prompt', 'Floating glass greenhouse suspended in twilight mist with bioluminescent ferns and twin moons')" class="px-3 py-1.5 rounded-xl haven-glass-subtle text-xs text-haven-lavender hover:text-white">Glass Greenhouse</button>
+                <button onclick="setLabPresetPrompt('imagelab-prompt', 'Rosewater clouds drifting through ancient lavender arches under a starry aurora sky')" class="px-3 py-1.5 rounded-xl haven-glass-subtle text-xs text-haven-rose hover:text-white">Lavender Arches</button>
+                <button onclick="setLabPresetPrompt('imagelab-prompt', 'Surreal seafoam tide reflecting crystal constellations and drifting paper lanterns')" class="px-3 py-1.5 rounded-xl haven-glass-subtle text-xs text-haven-aurora hover:text-white">Seafoam Constellations</button>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between gap-3 rounded-2xl p-4 haven-glass-subtle">
+              <div class="text-xs text-haven-muted">
+                <span class="text-white font-semibold">Instant Canvas Renderer:</span> Generates high-resolution multi-layer dreamy scenes with custom bloom & grain.
+              </div>
+              <button
+                onclick="generateFromSubLab('imagelab-prompt', 'image')"
+                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-haven-rose to-haven-lavender text-[#0d0a1a] font-bold text-xs sm:text-sm hover:opacity-95 transition"
+              >
+                ✦ Synthesize & Send to Stage
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="imagelab-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: AI VIDEO MOTION STUDIO                                        -->
+      <!-- ===================================================================== -->
+      <section id="view-video-studio" class="studio-view hidden space-y-6">
+        <div class="haven-glass rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-haven-aurora">Timeline & Motion Loops</span>
+              <h3 class="font-serif text-2xl font-bold text-white">AI Video Motion Studio</h3>
+              <p class="text-sm text-haven-muted">Generate smooth animated loops with orbital celestial motion, drifting mist, and timeline scrubbing on the main player.</p>
+            </div>
+            <button
+              onclick="switchView('stage')"
+              class="px-4 py-2.5 rounded-xl bg-haven-aurora/20 hover:bg-haven-aurora/30 border border-haven-aurora/35 text-xs font-semibold text-haven-aurora transition"
+            >
+              Inspect on YouTube Player →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl p-4 haven-glass-subtle space-y-3">
+              <div class="text-xs font-mono text-haven-aurora">MOTION LOOP • 00:12</div>
+              <h4 class="font-serif text-lg font-bold text-white">Aurora Drift Over Twilight Peaks</h4>
+              <p class="text-xs text-haven-muted">Slow undulating seafoam & rosewater ribbons with orbiting starlight particles.</p>
+              <button
+                onclick="launchMotionPreset('Aurora Drift Over Twilight Peaks', 'video', 'Dreamy Haven')"
+                class="w-full py-2 rounded-xl bg-haven-aurora/20 hover:bg-haven-aurora/30 text-haven-aurora text-xs font-semibold transition"
+              >
+                ▶ Load & Play in Stage
+              </button>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle space-y-3">
+              <div class="text-xs font-mono text-haven-rose">MOTION LOOP • 00:15</div>
+              <h4 class="font-serif text-lg font-bold text-white">Celestial Orbit & Rose Mist</h4>
+              <p class="text-xs text-haven-muted">Luminous moonlit rings rotating smoothly above soft pastel haze.</p>
+              <button
+                onclick="launchMotionPreset('Celestial Orbit & Rose Mist', 'video', 'Celestial Watercolor')"
+                class="w-full py-2 rounded-xl bg-haven-rose/20 hover:bg-haven-rose/30 text-haven-rose text-xs font-semibold transition"
+              >
+                ▶ Load & Play in Stage
+              </button>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle space-y-3">
+              <div class="text-xs font-mono text-haven-lavender">MOTION LOOP • 00:10</div>
+              <h4 class="font-serif text-lg font-bold text-white">Neon Mirage Dream Waves</h4>
+              <p class="text-xs text-haven-muted">Harmonic horizon waves and floating prisms synced to your playback speed.</p>
+              <button
+                onclick="launchMotionPreset('Neon Mirage Dream Waves', 'video', 'Neon Mirage')"
+                class="w-full py-2 rounded-xl bg-haven-lavender/20 hover:bg-haven-lavender/30 text-haven-lavender text-xs font-semibold transition"
+              >
+                ▶ Load & Play in Stage
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 4: GRAPHICS & STICKER FORGE                                      -->
+      <!-- ===================================================================== -->
+      <section id="view-graphics-forge" class="studio-view hidden space-y-6">
+        <div class="haven-glass rounded-3xl p-6 space-y-5">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-haven-lavender">Badges, Emblems & Stickers</span>
+            <h3 class="font-serif text-2xl font-bold text-white">Graphics & Sticker Forge</h3>
+            <p class="text-sm text-haven-muted">Create dreamy graphic emblems or stamp glowing stickers straight onto your active creation stage.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">✦</div>
+              <div class="text-xs font-semibold text-white">Starlight Spark</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('✦'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Starlight Spark Emblem', 'graphics', 'Glassmorphism 3D')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">🌙</div>
+              <div class="text-xs font-semibold text-white">Moonlit Crescent</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('🌙'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Moonlit Crescent Graphic', 'graphics', 'Dreamy Haven')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">🪷</div>
+              <div class="text-xs font-semibold text-white">Haven Lotus</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('🪷'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Haven Lotus Crest', 'graphics', 'Celestial Watercolor')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">🦋</div>
+              <div class="text-xs font-semibold text-white">Dream Wing</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('🦋'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Dream Wing Badge', 'graphics', 'Dreamy Haven')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">🫧</div>
+              <div class="text-xs font-semibold text-white">Mist Bubble</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('🫧'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Mist Bubble Graphic', 'graphics', 'Glassmorphism 3D')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-4 haven-glass-subtle flex flex-col items-center text-center gap-2.5">
+              <div class="text-3xl">☄</div>
+              <div class="text-xs font-semibold text-white">Comet Trail</div>
+              <div class="flex gap-1.5 w-full">
+                <button onclick="addStickerOverlay('☄'); switchView('stage');" class="flex-1 py-1.5 rounded-lg bg-haven-lavender/20 text-[11px] font-medium text-white hover:bg-haven-lavender/30">Stamp</button>
+                <button onclick="launchMotionPreset('Comet Trail Emblem', 'graphics', 'Neon Mirage')" class="flex-1 py-1.5 rounded-lg bg-haven-surface2 text-[11px] text-haven-aurora hover:bg-haven-aurora/20">Stage</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 5: MY CREATIONS & TIMELINE                                       -->
+      <!-- ===================================================================== -->
+      <section id="view-creations" class="studio-view hidden space-y-6">
+        <div class="haven-glass rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-haven-rose">Studio Archive & Sequence</span>
+              <h3 class="font-serif text-2xl font-bold text-white">My Creations & Timeline</h3>
+              <p class="text-sm text-haven-muted">Every generated image, motion loop, and graphic lives here. Load any item into the YouTube player stage anytime.</p>
+            </div>
+            <button
+              onclick="saveCurrentToCreations(true)"
+              class="px-4 py-2.5 rounded-xl bg-haven-rose/20 hover:bg-haven-rose/30 border border-haven-rose/35 text-xs font-semibold text-haven-rose transition"
+            >
+              + Snapshot Current Stage
+            </button>
+          </div>
+
+          <div id="creations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // HAVEN AI STUDIO — STATE, PROCEDURAL SCENE ENGINE, PLAYER & WEB AUDIO
+    // =========================================================================
+
+    const STYLE_PRESETS = [
+      {
+        id: 'Dreamy Haven',
+        name: 'Dreamy Haven',
+        primary: '#b9a7dd',
+        secondary: '#f7c8d0',
+        accent: '#8cc9b8',
+        skyTop: '#0d0a1a',
+        skyMid: '#241845',
+        skyBottom: '#3e2347'
+      },
+      {
+        id: 'Celestial Watercolor',
+        name: 'Celestial Watercolor',
+        primary: '#f7c8d0',
+        secondary: '#c5b4f5',
+        accent: '#a7e3d4',
+        skyTop: '#16112d',
+        skyMid: '#372454',
+        skyBottom: '#633c5c'
+      },
+      {
+        id: 'Neon Mirage',
+        name: 'Neon Mirage',
+        primary: '#8cc9b8',
+        secondary: '#e89ec2',
+        accent: '#9fa8ff',
+        skyTop: '#090716',
+        skyMid: '#1d153b',
+        skyBottom: '#2b2459'
+      },
+      {
+        id: 'Glassmorphism 3D',
+        name: 'Glassmorphism 3D',
+        primary: '#d4c5f9',
+        secondary: '#8cc9b8',
+        accent: '#f7c8d0',
+        skyTop: '#0f0c22',
+        skyMid: '#211b42',
+        skyBottom: '#2b3254'
+      },
+      {
+        id: 'Cinematic Film',
+        name: 'Cinematic Film',
+        primary: '#e5b8c8',
+        secondary: '#9eb6e5',
+        accent: '#8cc9b8',
+        skyTop: '#0b0914',
+        skyMid: '#1d1930',
+        skyBottom: '#35263b'
+      }
+    ];
+
+    const MOOD_TAGS = [
+      'Moonlit Mist',
+      'Aurora Ribbons',
+      'Floating Islands',
+      'Soft Bokeh',
+      'Velvet Twilight',
+      'Celestial Dust'
+    ];
+
+    const SURPRISE_PROMPTS = [
+      'Moonlit sanctuary floating over rosewater clouds with aurora ribbons and glowing lotus lanterns',
+      'Glass observatory perched on a pastel nebula cliff with drifting mist and shooting stars',
+      'Lavender tide lapping against crystal stepping stones beneath a giant silver crescent moon',
+      'Ethereal sky-bridge connecting twilight towers bathed in seafoam aurora and soft bokeh',
+      'Dreamy botanical terrarium inside a floating bubble above moonlit mountain peaks'
+    ];
+
+    const state = {
+      activeView: 'stage',
+      genMode: 'video', // 'image' | 'video' | 'graphics'
+      prompt: 'Moonlit sanctuary floating over rosewater clouds with aurora ribbons and glowing lotus lanterns',
+      assetTitle: 'Moonlit Sanctuary Over Rosewater Clouds',
+      stylePreset: 'Dreamy Haven',
+      aspectRatio: '16:9',
+      selectedMoods: ['Moonlit Mist', 'Aurora Ribbons', 'Soft Bokeh'],
+      theaterMode: false,
+      isPlaying: true,
+      playbackSpeed: 1,
+      durationSec: 12,
+      currentTimeSec: 0,
+      generationCount: 4,
+      isGenerating: false,
+      adjustments: {
+        brightness: 100,
+        contrast: 100,
+        saturation: 105,
+        bloom: 35,
+        hue: 0,
+        vignette: 30
+      },
+      overlays: [
+        { id: 'ov-1', type: 'sticker', content: '✦', x: 0.78, y: 0.24, scale: 1, color: '#f7c8d0', font: 'sans' },
+        { id: 'ov-2', type: 'text', content: 'Haven Reverie • 01', x: 0.5, y: 0.84, scale: 1, color: '#f6f3ff', font: 'serif' }
+      ],
+      selectedOverlayId: 'ov-2',
+      draggingOverlayId: null,
+      creations: [
+        {
+          id: 'cr-1',
+          title: 'Moonlit Sanctuary Over Rosewater Clouds',
+          mode: 'video',
+          stylePreset: 'Dreamy Haven',
+          aspectRatio: '16:9',
+          prompt: 'Moonlit sanctuary floating over rosewater clouds with aurora ribbons and glowing lotus lanterns',
+          seed: 101,
+          createdAt: 'Just now'
+        },
+        {
+          id: 'cr-2',
+          title: 'Glass Greenhouse in Twilight Mist',
+          mode: 'image',
+          stylePreset: 'Glassmorphism 3D',
+          aspectRatio: '1:1',
+          prompt: 'Floating glass greenhouse suspended in twilight mist with bioluminescent ferns and twin moons',
+          seed: 204,
+          createdAt: '2m ago'
+        },
+        {
+          id: 'cr-3',
+          title: 'Aurora Drift Over Twilight Peaks',
+          mode: 'video',
+          stylePreset: 'Neon Mirage',
+          aspectRatio: '16:9',
+          prompt: 'Slow undulating seafoam & rosewater ribbons with orbiting starlight particles',
+          seed: 309,
+          createdAt: '6m ago'
+        },
+        {
+          id: 'cr-4',
+          title: 'Celestial Lotus & Starlight Crest',
+          mode: 'graphics',
+          stylePreset: 'Celestial Watercolor',
+          aspectRatio: '4:5',
+          prompt: 'Dreamy graphic emblem with lotus petals, crescent moon, and soft twilight glow',
+          seed: 412,
+          createdAt: '12m ago'
+        }
+      ],
+      currentSeed: 101,
+      audio: {
+        enabled: false,
+        volume: 0.35,
+        ctx: null,
+        masterGain: null,
+        padTimer: null
+      }
+    };
+
+    // =========================================================================
+    // TOAST NOTIFICATIONS
+    // =========================================================================
+    function showToast(message, accent = 'lavender') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderColor =
+        accent === 'rose'
+          ? 'border-haven-rose/50'
+          : accent === 'aurora'
+          ? 'border-haven-aurora/50'
+          : 'border-haven-lavender/50';
+      const dotColor =
+        accent === 'rose'
+          ? 'bg-haven-rose'
+          : accent === 'aurora'
+          ? 'bg-haven-aurora'
+          : 'bg-haven-lavender';
+
+      toast.className = `haven-glass ${borderColor} rounded-2xl px-4 py-3 text-xs sm:text-sm text-white flex items-center gap-2.5 shadow-2xl transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // STARFIELD & NAVIGATION
+    // =========================================================================
+    function initStarfield() {
+      const starfield = document.getElementById('starfield');
+      const count = 34;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const left = ((i * 37) % 100);
+        const top = ((i * 53) % 100);
+        const delay = ((i % 7) * 0.6).toFixed(1);
+        const size = i % 4 === 0 ? 4 : 2.5;
+        html += `<span class="twinkle-star" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></span>`;
+      }
+      starfield.innerHTML = html;
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById('left-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : isClosed;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    const VIEW_META = {
+      stage: {
+        pill: 'Creation Stage',
+        heading: 'YouTube Creation Stage & Live Dream Editor'
+      },
+      'image-lab': {
+        pill: 'AI Image Lab',
+        heading: 'Ethereal Still Art & Dream Scene Lab'
+      },
+      'video-studio': {
+        pill: 'AI Video Motion Studio',
+        heading: 'Animated Motion Loops & Timeline Studio'
+      },
+      'graphics-forge': {
+        pill: 'Graphics & Sticker Forge',
+        heading: 'Celestial Badges, Emblems & Sticker Forge'
+      },
+      creations: {
+        pill: 'My Creations & Timeline',
+        heading: 'Saved Studio Library & Sequence'
+      }
+    };
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+
+      document.querySelectorAll('.studio-view').forEach(el => el.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${viewName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.className = isActive
+          ? 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left bg-gradient-to-r from-haven-rose/20 via-haven-lavender/20 to-haven-aurora/15 text-white border border-haven-lavender/35 shadow-sm'
+          : 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left text-haven-muted hover:text-white hover:bg-haven-surface2/60 border border-transparent';
+      });
+
+      const meta = VIEW_META[viewName] || VIEW_META.stage;
+      document.getElementById('active-view-pill').textContent = meta.pill;
+      document.getElementById('active-view-heading').textContent = meta.heading;
+
+      if (viewName === 'creations') renderCreationsLibrary();
+      if (viewName === 'image-lab') renderImageLabGallery();
+
+      toggleMobileSidebar(false);
+    }
+
+    // =========================================================================
+    // STYLE PRESETS, MOOD TAGS & ASPECT RATIO
+    // =========================================================================
+    function renderStylePresets() {
+      const strip = document.getElementById('style-preset-strip');
+      strip.innerHTML = STYLE_PRESETS.map(p => {
+        const active = p.id === state.stylePreset;
+        return `
+          <button
+            onclick="setStylePreset('${p.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 transition border ${
+              active
+                ? 'bg-haven-lavender/25 text-white border-haven-rose/60 shadow-sm'
+                : 'bg-haven-bg/70 text-haven-muted hover:text-white border-haven-lavender/15'
+            }"
+          >
+            <span class="w-2.5 h-2.5 rounded-full" style="background: linear-gradient(135deg, ${p.secondary}, ${p.primary}, ${p.accent});"></span>
+            <span>${p.name}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('player-style-label').textContent = state.stylePreset;
+    }
+
+    function setStylePreset(presetId) {
+      state.stylePreset = presetId;
+      renderStylePresets();
+      playCelestialChime(587.33);
+      showToast(`Style set to ${presetId}`, 'lavender');
+    }
+
+    function renderMoodTags() {
+      const container = document.getElementById('mood-tags-container');
+      container.innerHTML = MOOD_TAGS.map(tag => {
+        const selected = state.selectedMoods.includes(tag);
+        return `
+          <button
+            type="button"
+            onclick="toggleMoodTag('${tag}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-mono transition border ${
+              selected
+                ? 'bg-haven-rose/20 text-haven-rose border-haven-rose/45'
+                : 'bg-haven-bg/70 text-haven-muted hover:text-white border-haven-lavender/15'
+            }"
+          >
+            ${selected ? '✦ ' : '+ '}${tag}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleMoodTag(tag) {
+      if (state.selectedMoods.includes(tag)) {
+        state.selectedMoods = state.selectedMoods.filter(t => t !== tag);
+      } else {
+        state.selectedMoods.push(tag);
+      }
+      renderMoodTags();
+    }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      document.getElementById('player-aspect-label').textContent = ratio;
+
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        const active = btn.dataset.ratio === ratio;
+        btn.className = active
+          ? 'ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono bg-haven-rose/25 text-haven-rose border border-haven-rose/50 font-semibold transition'
+          : 'ratio-btn px-2.5 py-1 rounded-lg text-xs font-mono bg-haven-bg/70 text-haven-muted hover:text-white border border-haven-lavender/15 transition';
+      });
+
+      const frame = document.getElementById('canvas-aspect-frame');
+      const canvas = document.getElementById('haven-stage-canvas');
+
+      const dims = {
+        '16:9': { cssRatio: '16 / 9', w: 1280, h: 720, maxW: '100%' },
+        '1:1': { cssRatio: '1 / 1', w: 1000, h: 1000, maxW: '470px' },
+        '4:5': { cssRatio: '4 / 5', w: 960, h: 1200, maxW: '390px' },
+        '9:16': { cssRatio: '9 / 16', w: 720, h: 1280, maxW: '295px' }
+      }[ratio] || { cssRatio: '16 / 9', w: 1280, h: 720, maxW: '100%' };
+
+      frame.style.aspectRatio = dims.cssRatio;
+      frame.style.maxWidth = dims.maxW;
+      canvas.width = dims.w;
+      canvas.height = dims.h;
+
+      showToast(`Stage aspect ratio: ${ratio}`, 'aurora');
+    }
+
+    function setGenerationMode(mode) {
+      state.genMode = mode;
+      document.querySelectorAll('.gen-mode-btn').forEach(btn => {
+        const active = btn.dataset.genMode === mode;
+        btn.className = active
+          ? 'gen-mode-btn py-2 px-2 rounded-lg text-xs font-semibold bg-haven-lavender/25 text-white border border-haven-lavender/45 shadow-sm transition'
+          : 'gen-mode-btn py-2 px-2 rounded-lg text-xs font-semibold text-haven-muted hover:text-white transition';
+      });
+
+      const badgeMap = {
+        image: 'AI STILL IMAGE',
+        video: 'MOTION SCENE',
+        graphics: 'GRAPHIC & STICKER'
+      };
+      const labelMap = {
+        image: 'Generate Free Image',
+        video: 'Generate Free Video',
+        graphics: 'Generate Free Graphic'
+      };
+      document.getElementById('player-mode-badge').textContent = badgeMap[mode] || 'MOTION SCENE';
+      document.getElementById('generate-btn-label').textContent = labelMap[mode] || 'Generate Free';
+    }
+
+    function surpriseDreamPrompt() {
+      const next = SURPRISE_PROMPTS[Math.floor(Math.random() * SURPRISE_PROMPTS.length)];
+      state.prompt = next;
+      const input = document.getElementById('dream-prompt-input');
+      if (input) input.value = next;
+      playCelestialChime(659.25);
+      showToast('Conjured a fresh dreamy prompt!', 'rose');
+    }
+
+    function remixCurrentPrompt() {
+      const current = document.getElementById('dream-prompt-input').value.trim() || state.prompt;
+      const suffixes = [
+        'with gossamer aurora trails and soft silver starlight',
+        'bathed in rosewater twilight mist and floating glass prisms',
+        'rendered in luminous pastel dreamscapes with gentle motion'
+      ];
+      const remixed = `${current} — ${suffixes[state.generationCount % suffixes.length]}`;
+      state.prompt = remixed;
+      document.getElementById('dream-prompt-input').value = remixed;
+      runFreeGeneration();
+    }
+
+    function copyCurrentPrompt() {
+      const text = document.getElementById('dream-prompt-input').value.trim() || state.prompt;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast('Prompt copied to clipboard', 'aurora');
+    }
+
+    // =========================================================================
+    // FREE AI GENERATION SIMULATION + LIBRARY UPDATES
+    // =========================================================================
+    function runFreeGeneration(customPrompt, customMode, customStyle) {
+      if (state.isGenerating) return;
+      state.isGenerating = true;
+
+      const promptInput = document.getElementById('dream-prompt-input');
+      const promptText = (customPrompt || promptInput.value || state.prompt).trim();
+      const mode = customMode || state.genMode;
+      const styleName = customStyle || state.stylePreset;
+
+      state.prompt = promptText;
+      if (customMode) setGenerationMode(customMode);
+      if (customStyle) {
+        state.stylePreset = customStyle;
+        renderStylePresets();
+      }
+
+      const progressWrap = document.getElementById('gen-progress-wrap');
+      const progressBar = document.getElementById('gen-progress-bar');
+      const progressPct = document.getElementById('gen-progress-pct');
+      const progressLabel = document.getElementById('gen-progress-label');
+      const genBtn = document.getElementById('btn-generate-free');
+
+      progressWrap.classList.remove('hidden');
+      genBtn.disabled = true;
+      genBtn.classList.add('opacity-70');
+
+      const steps = [
+        'Sculpting twilight nebula layers...',
+        'Infusing rosewater & aurora luminescence...',
+        'Calibrating celestial light & mist...',
+        'Finalizing Haven dream frame...'
+      ];
+
+      let pct = 0;
+      const timer = setInterval(() => {
+        pct += 25;
+        progressBar.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+        progressLabel.textContent = steps[Math.min(steps.length - 1, Math.floor((pct - 1) / 25))];
+
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            state.generationCount += 1;
+            state.currentSeed = Math.floor(100 + Math.random() * 899);
+            const cleanTitle = promptText.split('—')[0].slice(0, 48);
+            state.assetTitle = cleanTitle || 'Dreamscape Creation';
+            document.getElementById('player-asset-title').textContent = state.assetTitle;
+
+            // Update text overlay if one exists so it matches or stays clean
+            const titleOverlay = state.overlays.find(o => o.type === 'text');
+            if (titleOverlay) {
+              titleOverlay.content = cleanTitle.slice(0, 28);
+            }
+
+            const newCreation = {
+              id: `cr-${Date.now()}`,
+              title: state.assetTitle,
+              mode,
+              stylePreset: styleName,
+              aspectRatio: state.aspectRatio,
+              prompt: promptText,
+              seed: state.currentSeed,
+              createdAt: 'Just now'
+            };
+            state.creations.unshift(newCreation);
+            updateCounters();
+            renderCreationsLibrary();
+            renderImageLabGallery();
+
+            state.currentTimeSec = 0;
+            state.isPlaying = true;
+            syncPlayPauseUI();
+            playCelestialChime(783.99);
+            showToast(`Generated ${mode.toUpperCase()} in ${styleName}!`, 'aurora');
+
+            progressWrap.classList.add('hidden');
+            progressBar.style.width = '0%';
+            genBtn.disabled = false;
+            genBtn.classList.remove('opacity-70');
+            state.isGenerating = false;
+          }, 180);
+        }
+      }, 130);
+    }
+
+    function updateCounters() {
+      document.getElementById('sidebar-gen-count').textContent = `${state.generationCount} generated`;
+      document.getElementById('sidebar-library-badge').textContent = `${state.creations.length}`;
+    }
+
+    function saveCurrentToCreations(forceNew = false) {
+      if (!forceNew && state.creations[0]?.title === state.assetTitle) {
+        const heart = document.getElementById('like-heart-icon');
+        heart.textContent = '♥';
+        showToast('Saved to Haven Studio & liked!', 'rose');
+        return;
+      }
+
+      state.creations.unshift({
+        id: `cr-${Date.now()}`,
+        title: state.assetTitle,
+        mode: state.genMode,
+        stylePreset: state.stylePreset,
+        aspectRatio: state.aspectRatio,
+        prompt: state.prompt,
+        seed: state.currentSeed,
+        createdAt: 'Saved now'
+      });
+      document.getElementById('like-heart-icon').textContent = '♥';
+      updateCounters();
+      renderCreationsLibrary();
+      playCelestialChime(659.25);
+      showToast('Added snapshot to My Creations!', 'rose');
+    }
+
+    function loadCreationIntoStage(creationId) {
+      const item = state.creations.find(c => c.id === creationId);
+      if (!item) return;
+
+      state.assetTitle = item.title;
+      state.prompt = item.prompt;
+      state.currentSeed = item.seed;
+      state.stylePreset = item.stylePreset;
+
+      document.getElementById('player-asset-title').textContent = item.title;
+      document.getElementById('dream-prompt-input').value = item.prompt;
+      setGenerationMode(item.mode);
+      setAspectRatio(item.aspectRatio);
+      renderStylePresets();
+      switchView('stage');
+      showToast(`Loaded "${item.title}" into YouTube Stage`, 'lavender');
+    }
+
+    function launchMotionPreset(title, mode, preset) {
+      state.assetTitle = title;
+      state.prompt = `${title} — dreamy ethereal atmosphere with smooth motion`;
+      state.currentSeed = Math.floor(500 + Math.random() * 450);
+      state.stylePreset = preset;
+      state.isPlaying = true;
+      state.currentTimeSec = 0;
+
+      document.getElementById('player-asset-title').textContent = title;
+      document.getElementById('dream-prompt-input').value = state.prompt;
+      setGenerationMode(mode);
+      renderStylePresets();
+      syncPlayPauseUI();
+      switchView('stage');
+      playCelestialChime(523.25);
+      showToast(`Playing "${title}" on Creation Stage`, 'aurora');
+    }
+
+    function setLabPresetPrompt(inputId, text) {
+      const el = document.getElementById(inputId);
+      if (el) el.value = text;
+    }
+
+    function generateFromSubLab(inputId, mode) {
+      const text = document.getElementById(inputId).value.trim();
+      switchView('stage');
+      runFreeGeneration(text, mode, state.stylePreset);
+    }
+
+    function loadLabPromptIntoStage(mode) {
+      setGenerationMode(mode);
+      switchView('stage');
+    }
+
+    // =========================================================================
+    // LIVE EDITOR CONTROLS, STICKERS & DRAGGABLE TEXT OVERLAYS
+    // =========================================================================
+    function updateAdjustment(key, value) {
+      const num = Number(value);
+      state.adjustments[key] = num;
+
+      const labels = {
+        brightness: ['val-brightness', `${num}%`],
+        contrast: ['val-contrast', `${num}%`],
+        saturation: ['val-saturation', `${num}%`],
+        bloom: ['val-bloom', `${num}%`],
+        hue: ['val-hue', `${num}°`],
+        vignette: ['val-vignette', `${num}%`]
+      };
+
+      const pair = labels[key];
+      if (pair) {
+        document.getElementById(pair[0]).textContent = pair[1];
+      }
+    }
+
+    function resetEditorAdjustments() {
+      state.adjustments = {
+        brightness: 100,
+        contrast: 100,
+        saturation: 105,
+        bloom: 35,
+        hue: 0,
+        vignette: 30
+      };
+      const sliders = document.querySelectorAll('#live-editor-dock input[type="range"]');
+      const defaults = [100, 100, 105, 35, 0, 30];
+      sliders.forEach((s, i) => {
+        if (defaults[i] !== undefined) s.value = defaults[i];
+      });
+      document.getElementById('val-brightness').textContent = '100%';
+      document.getElementById('val-contrast').textContent = '100%';
+      document.getElementById('val-saturation').textContent = '105%';
+      document.getElementById('val-bloom').textContent = '35%';
+      document.getElementById('val-hue').textContent = '0°';
+      document.getElementById('val-vignette').textContent = '30%';
+      showToast('Editor sliders reset to dreamy defaults', 'lavender');
+    }
+
+    function addStickerOverlay(emoji) {
+      const id = `ov-${Date.now()}-${Math.floor(Math.random() * 99)}`;
+      const overlay = {
+        id,
+        type: 'sticker',
+        content: emoji,
+        x: 0.25 + Math.random() * 0.5,
+        y: 0.25 + Math.random() * 0.45,
+        scale: 1,
+        color: '#f6f3ff',
+        font: 'sans'
+      };
+      state.overlays.push(overlay);
+      state.selectedOverlayId = id;
+      playCelestialChime(880);
+      showToast(`Stamped ${emoji} sticker — drag it on the stage!`, 'rose');
+    }
+
+    function addTextOverlay() {
+      const input = document.getElementById('overlay-text-input');
+      const txt = input.value.trim() || 'Dreaming Under Haven Skies';
+      const font = document.getElementById('overlay-font-select').value;
+      const id = `ov-${Date.now()}`;
+      const overlay = {
+        id,
+        type: 'text',
+        content: txt,
+        x: 0.5,
+        y: 0.72,
+        scale: 1,
+        color: '#f7c8d0',
+        font
+      };
+      state.overlays.push(overlay);
+      state.selectedOverlayId = id;
+      input.value = '';
+      showToast('Added dream caption — drag anywhere on canvas', 'lavender');
+    }
+
+    function setTextTint(hex) {
+      const target = state.overlays.find(o => o.id === state.selectedOverlayId) || [...state.overlays].reverse().find(o => o.type === 'text');
+      if (target) {
+        target.color = hex;
+        showToast('Updated overlay tint', 'aurora');
+      }
+    }
+
+    function updateSelectedTextFont(fontKey) {
+      const target = state.overlays.find(o => o.id === state.selectedOverlayId && o.type === 'text');
+      if (target) {
+        target.font = fontKey;
+      }
+    }
+
+    function clearStageOverlays() {
+      state.overlays = [];
+      state.selectedOverlayId = null;
+      showToast('Cleared stage stickers & captions', 'lavender');
+    }
+
+    function focusEditorDock() {
+      switchView('stage');
+      const dock = document.getElementById('live-editor-dock');
+      dock.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      dock.classList.add('ring-2', 'ring-haven-rose/60');
+      setTimeout(() => dock.classList.remove('ring-2', 'ring-haven-rose/60'), 1100);
+      showToast('Live Dream Editor ready for sculpting', 'rose');
+    }
+
+    // Pointer Dragging on Canvas Overlays
+    function getNormalizedCanvasCoords(e) {
+      const canvas = document.getElementById('haven-stage-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const nx = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / rect.width));
+      const ny = Math.min(0.95, Math.max(0.05, (e.clientY - rect.top) / rect.height));
+      return { nx, ny };
+    }
+
+    function handleCanvasPointerDown(e) {
+      const { nx, ny } = getNormalizedCanvasCoords(e);
+      let hit = null;
+      for (let i = state.overlays.length - 1; i >= 0; i--) {
+        const ov = state.overlays[i];
+        const dist = Math.hypot(ov.x - nx, ov.y - ny);
+        if (dist < 0.14) {
+          hit = ov;
+          break;
+        }
+      }
+      if (hit) {
+        state.selectedOverlayId = hit.id;
+        state.draggingOverlayId = hit.id;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+    }
+
+    function handleCanvasPointerMove(e) {
+      if (!state.draggingOverlayId) return;
+      const { nx, ny } = getNormalizedCanvasCoords(e);
+      const ov = state.overlays.find(o => o.id === state.draggingOverlayId);
+      if (ov) {
+        ov.x = nx;
+        ov.y = ny;
+      }
+    }
+
+    function handleCanvasPointerUp(e) {
+      if (state.draggingOverlayId) {
+        state.draggingOverlayId = null;
+        try {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+    }
+
+    // =========================================================================
+    // YOUTUBE-STYLE PLAYER CONTROLS & TIMELINE LOOP
+    // =========================================================================
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      syncPlayPauseUI();
+      showToast(state.isPlaying ? 'Playing creation timeline' : 'Paused creation timeline', 'lavender');
+    }
+
+    function syncPlayPauseUI() {
+      document.getElementById('play-pause-icon').textContent = state.isPlaying ? '❚❚' : '▶';
+      document.getElementById('play-pause-text').textContent = state.isPlaying ? 'Pause' : 'Play';
+      document.getElementById('canvas-live-pill').textContent = state.isPlaying
+        ? '● Dream Render Active'
+        : '❚❚ Stage Paused';
+    }
+
+    function restartTimeline() {
+      state.currentTimeSec = 0;
+      state.isPlaying = true;
+      syncPlayPauseUI();
+      updateTimelineDOM();
+    }
+
+    function scrubTimeline(val) {
+      const ratio = Number(val) / 1000;
+      state.currentTimeSec = ratio * state.durationSec;
+      updateTimelineDOM();
+    }
+
+    function setPlaybackSpeed(speed) {
+      state.playbackSpeed = Number(speed) || 1;
+      showToast(`Playback speed: ${state.playbackSpeed}x`, 'aurora');
+    }
+
+    function updateTimelineDOM() {
+      const pct = Math.min(100, Math.max(0, (state.currentTimeSec / state.durationSec) * 100));
+      document.getElementById('scrubber-progress-fill').style.width = `${pct}%`;
+      document.getElementById('timeline-scrubber').value = Math.round(pct * 10);
+      document.getElementById('time-current').textContent = formatSeconds(state.currentTimeSec);
+      document.getElementById('time-total').textContent = formatSeconds(state.durationSec);
+    }
+
+    function toggleTheaterMode() {
+      state.theaterMode = !state.theaterMode;
+      const playerCol = document.getElementById('player-column');
+      const dockCol = document.getElementById('dock-column');
+      const label = document.getElementById('theater-btn-label');
+
+      if (state.theaterMode) {
+        playerCol.classList.remove('xl:col-span-8');
+        playerCol.classList.add('xl:col-span-12');
+        dockCol.classList.remove('xl:col-span-4');
+        dockCol.classList.add('xl:col-span-12');
+        document.getElementById('live-editor-dock').classList.add('mt-2');
+        label.textContent = 'Default View';
+        showToast('Theater Mode enabled', 'lavender');
+      } else {
+        playerCol.classList.remove('xl:col-span-12');
+        playerCol.classList.add('xl:col-span-8');
+        dockCol.classList.remove('xl:col-span-12');
+        dockCol.classList.add('xl:col-span-4');
+        label.textContent = 'Theater';
+        showToast('Default split view restored', 'lavender');
+      }
+    }
+
+    function toggleStageFullscreen() {
+      const card = document.getElementById('yt-player-card');
+      if (!document.fullscreenElement) {
+        if (card.requestFullscreen) {
+          card.requestFullscreen().catch(() => showToast('Fullscreen not supported in this frame', 'rose'));
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // PROCEDURAL DREAMY CANVAS RENDERER (IMAGE / VIDEO / GRAPHICS)
+    // =========================================================================
+    function getPresetColors() {
+      return STYLE_PRESETS.find(p => p.id === state.stylePreset) || STYLE_PRESETS[0];
+    }
+
+    function renderDreamCanvas(timeSec) {
+      const canvas = document.getElementById('haven-stage-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const preset = getPresetColors();
+      const adj = state.adjustments;
+
+      ctx.save();
+      // Apply real-time color sculpting filters
+      ctx.filter = `brightness(${adj.brightness}%) contrast(${adj.contrast}%) saturate(${adj.saturation}%) hue-rotate(${adj.hue}deg)`;
+
+      // 1. Twilight Gradient Sky
+      const skyGrad = ctx.createLinearGradient(0, 0, w * 0.35, h);
+      skyGrad.addColorStop(0, preset.skyTop);
+      skyGrad.addColorStop(0.55, preset.skyMid);
+      skyGrad.addColorStop(1, preset.skyBottom);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Aurora Waves (animated when playing or scrubbed)
+      const motionPhase = state.genMode === 'image' ? 0.4 : timeSec * 0.75;
+      for (let band = 0; band < 3; band++) {
+        ctx.save();
+        const bandColor = band === 0 ? preset.accent : band === 1 ? preset.secondary : preset.primary;
+        const auroraGrad = ctx.createLinearGradient(0, h * 0.1, w, h * 0.65);
+        auroraGrad.addColorStop(0, 'rgba(13, 10, 26, 0)');
+        auroraGrad.addColorStop(0.5, hexToRgba(bandColor, 0.24));
+        auroraGrad.addColorStop(1, 'rgba(13, 10, 26, 0)');
+
+        ctx.fillStyle = auroraGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        const step = Math.max(24, Math.floor(w / 32));
+        for (let x = 0; x <= w + step; x += step) {
+          const wave =
+            Math.sin(x * 0.0045 + motionPhase + band * 1.4) * (h * 0.08) +
+            Math.cos(x * 0.009 - motionPhase * 0.7) * (h * 0.035);
+          const y = h * (0.26 + band * 0.1) + wave;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Soft Moon / Celestial Orb with Dreamy Bloom
+      const moonX = w * 0.72 + Math.cos(motionPhase * 0.35) * (w * 0.02);
+      const moonY = h * 0.27 + Math.sin(motionPhase * 0.35) * (h * 0.015);
+      const moonRadius = Math.min(w, h) * 0.095;
+      const bloomBoost = 1 + adj.bloom / 65;
+
+      const haloGrad = ctx.createRadialGradient(moonX, moonY, moonRadius * 0.2, moonX, moonY, moonRadius * 3.4 * bloomBoost);
+      haloGrad.addColorStop(0, hexToRgba(preset.secondary, 0.55));
+      haloGrad.addColorStop(0.45, hexToRgba(preset.primary, 0.18));
+      haloGrad.addColorStop(1, 'rgba(13, 10, 26, 0)');
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonRadius * 3.4 * bloomBoost, 0, Math.PI * 2);
+      ctx.fill();
+
+      const moonGrad = ctx.createRadialGradient(
+        moonX - moonRadius * 0.25,
+        moonY - moonRadius * 0.25,
+        moonRadius * 0.1,
+        moonX,
+        moonY,
+        moonRadius
+      );
+      moonGrad.addColorStop(0, '#ffffff');
+      moonGrad.addColorStop(0.55, preset.secondary);
+      moonGrad.addColorStop(1, preset.primary);
+      ctx.fillStyle = moonGrad;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Twinkling Starfield & Bokeh Orbs
+      const starCount = 48;
+      for (let i = 0; i < starCount; i++) {
+        const sSeed = (state.currentSeed * 31 + i * 97) % 10000;
+        const sx = ((sSeed % 1000) / 1000) * w;
+        const sy = ((Math.floor(sSeed / 10) % 700) / 1000) * h;
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(motionPhase * 1.8 + i));
+        const r = (i % 5 === 0 ? 3.2 : 1.6) * (w / 1280);
+
+        ctx.fillStyle = `rgba(246, 243, 255, ${twinkle.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(1.2, r), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Mode-Specific Dream Composition
+      if (state.genMode === 'graphics') {
+        drawGraphicsEmblemMode(ctx, w, h, preset, motionPhase);
+      } else {
+        drawDreamLandscapeMode(ctx, w, h, preset, motionPhase);
+      }
+
+      // 6. Twilight Vignette
+      if (adj.vignette > 0) {
+        const vigAlpha = (adj.vignette / 100) * 0.85;
+        const vigGrad = ctx.createRadialGradient(
+          w * 0.5,
+          h * 0.5,
+          Math.min(w, h) * 0.28,
+          w * 0.5,
+          h * 0.5,
+          Math.max(w, h) * 0.75
+        );
+        vigGrad.addColorStop(0, 'rgba(13, 10, 26, 0)');
+        vigGrad.addColorStop(1, `rgba(7, 4, 15, ${vigAlpha.toFixed(2)})`);
+        ctx.fillStyle = vigGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 7. Interactive Sticker & Caption Overlays
+      state.overlays.forEach(ov => {
+        const px = ov.x * w;
+        const py = ov.y * h;
+        const isSelected = ov.id === state.selectedOverlayId;
+
+        ctx.save();
+        if (ov.type === 'sticker') {
+          const fontSize = Math.round(Math.min(w, h) * 0.085 * ov.scale);
+          ctx.font = `${fontSize}px "Inter", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = hexToRgba(preset.secondary, 0.75);
+          ctx.shadowBlur = 24;
+          ctx.fillText(ov.content, px, py);
+        } else if (ov.type === 'text') {
+          const fontSize = Math.round(Math.min(w, h) * 0.044 * ov.scale);
+          const fontStack =
+            ov.font === 'mono'
+              ? `600 ${fontSize}px "JetBrains Mono", monospace`
+              : ov.font === 'sans'
+              ? `600 ${fontSize}px "Inter", sans-serif`
+              : `700 ${Math.round(fontSize * 1.18)}px "Cormorant Garamond", Georgia, serif`;
+
+          ctx.font = fontStack;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(8, 5, 18, 0.85)';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = ov.color || '#f6f3ff';
+          ctx.fillText(ov.content, px, py);
+        }
+
+        if (isSelected) {
+          ctx.strokeStyle = 'rgba(247, 200, 208, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 5]);
+          const boxW = ov.type === 'sticker' ? Math.min(w, h) * 0.11 : Math.min(w * 0.55, 420);
+          const boxH = ov.type === 'sticker' ? Math.min(w, h) * 0.11 : Math.min(h * 0.11, 76);
+          ctx.strokeRect(px - boxW / 2, py - boxH / 2, boxW, boxH);
+        }
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawDreamLandscapeMode(ctx, w, h, preset, phase) {
+      // Floating Island / Sanctuary Silhouette
+      const islandX = w * 0.34;
+      const islandY = h * 0.62 + Math.sin(phase * 1.1) * (h * 0.015);
+      const islandW = w * 0.34;
+      const islandH = h * 0.11;
+
+      ctx.save();
+      const islandGrad = ctx.createLinearGradient(islandX, islandY - islandH, islandX, islandY + islandH * 2.2);
+      islandGrad.addColorStop(0, '#271c47');
+      islandGrad.addColorStop(0.6, '#150f29');
+      islandGrad.addColorStop(1, 'rgba(13, 10, 26, 0)');
+
+      ctx.fillStyle = islandGrad;
+      ctx.beginPath();
+      ctx.moveTo(islandX - islandW * 0.5, islandY);
+      ctx.quadraticCurveTo(islandX, islandY - islandH * 0.55, islandX + islandW * 0.5, islandY);
+      ctx.lineTo(islandX + islandW * 0.16, islandY + islandH * 2.1);
+      ctx.lineTo(islandX - islandW * 0.14, islandY + islandH * 1.85);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing Sanctuary Arch & Lanterns on the Floating Island
+      ctx.strokeStyle = hexToRgba(preset.secondary, 0.75);
+      ctx.lineWidth = Math.max(2, w * 0.0025);
+      ctx.beginPath();
+      ctx.arc(islandX, islandY - islandH * 0.25, islandW * 0.11, Math.PI, 0);
+      ctx.stroke();
+
+      // Rosewater mist layer below
+      const mistGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+      mistGrad.addColorStop(0, 'rgba(13, 10, 26, 0)');
+      mistGrad.addColorStop(0.55, hexToRgba(preset.secondary, 0.16));
+      mistGrad.addColorStop(1, hexToRgba(preset.primary, 0.24));
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+      // Drifting floating bokeh particles
+      for (let i = 0; i < 14; i++) {
+        const bx = (((i * 173 + state.currentSeed * 19) % 1000) / 1000) * w;
+        const by = h * 0.45 + Math.sin(phase * 1.3 + i) * (h * 0.22);
+        const br = (6 + (i % 4) * 5) * (w / 1280);
+        ctx.fillStyle = i % 2 === 0 ? hexToRgba(preset.secondary, 0.22) : hexToRgba(preset.accent, 0.2);
+        ctx.beginPath();
+        ctx.arc(bx, by, Math.max(4, br), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGraphicsEmblemMode(ctx, w, h, preset, phase) {
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const r = Math.min(w, h) * 0.24;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.sin(phase * 0.6) * 0.08);
+
+      // Outer glassmorphic ring
+      ctx.strokeStyle = hexToRgba(preset.secondary, 0.65);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner aurora ring
+      ctx.strokeStyle = hexToRgba(preset.accent, 0.55);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Celestial 4-point star emblem
+      const starGrad = ctx.createLinearGradient(-r * 0.5, -r * 0.5, r * 0.5, r * 0.5);
+      starGrad.addColorStop(0, preset.secondary);
+      starGrad.addColorStop(0.5, '#ffffff');
+      starGrad.addColorStop(1, preset.accent);
+
+      ctx.fillStyle = starGrad;
+      ctx.beginPath();
+      const outer = r * 0.52;
+      const inner = r * 0.16;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? outer : inner;
+        const ang = (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // Main Animation Loop
+    let lastFrameTs = null;
+    function animationFrameLoop(ts) {
+      if (lastFrameTs === null) lastFrameTs = ts;
+      const dt = (ts - lastFrameTs) / 1000;
+      lastFrameTs = ts;
+
+      if (state.isPlaying && !state.draggingOverlayId) {
+        state.currentTimeSec += dt * state.playbackSpeed;
+        if (state.currentTimeSec >= state.durationSec) {
+          state.currentTimeSec = 0;
+        }
+        updateTimelineDOM();
+      }
+
+      renderDreamCanvas(state.currentTimeSec);
+      requestAnimationFrame(animationFrameLoop);
+    }
+
+    // =========================================================================
+    // WEB AUDIO DREAMY HARMONIC PAD & CHIMES (ZERO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!state.audio.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        const ctx = new AudioCtx();
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = state.audio.volume * 0.25;
+        masterGain.connect(ctx.destination);
+        state.audio.ctx = ctx;
+        state.audio.masterGain = masterGain;
+      }
+      if (state.audio.ctx.state === 'suspended') {
+        state.audio.ctx.resume().catch(() => {});
+      }
+      return state.audio.ctx;
+    }
+
+    function playCelestialChime(freq = 659.25) {
+      const ctx = ensureAudioContext();
+      if (!ctx || !state.audio.masterGain) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.45);
+
+      const peak = Math.max(0.02, state.audio.volume * 0.16);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(state.audio.masterGain);
+
+      osc.start(now);
+      osc.stop(now + 0.95);
+    }
+
+    function triggerDreamChordPad() {
+      const ctx = state.audio.ctx;
+      if (!ctx || !state.audio.masterGain || !state.audio.enabled) return;
+
+      // Ethereal Maj9 / Lydian dream frequencies
+      const chords = [
+        [220.0, 277.18, 329.63, 493.88], // A maj9
+        [196.0, 246.94, 293.66, 440.0],  // G maj9
+        [246.94, 311.13, 369.99, 554.37] // B maj9
+      ];
+      const idx = Math.floor(state.currentTimeSec / 4) % chords.length;
+      const notes = chords[idx];
+      const now = ctx.currentTime;
+
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 1.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(state.audio.masterGain);
+
+        osc.start(now);
+        osc.stop(now + 4.2);
+      });
+    }
+
+    function toggleAmbientAudio() {
+      state.audio.enabled = !state.audio.enabled;
+      const sidebarBtn = document.getElementById('sidebar-audio-toggle');
+      const playerIcon = document.getElementById('player-sound-icon');
+      const playerLabel = document.getElementById('player-sound-label');
+      const mobileLabel = document.getElementById('mobile-audio-label');
+
+      if (state.audio.enabled) {
+        ensureAudioContext();
+        triggerDreamChordPad();
+        playCelestialChime(587.33);
+        state.audio.padTimer = setInterval(() => {
+          if (state.audio.enabled && state.isPlaying) {
+            triggerDreamChordPad();
+          }
+        }, 4000);
+
+        sidebarBtn.textContent = 'Active';
+        playerIcon.textContent = '🔊';
+        playerLabel.textContent = 'Ambient On';
+        mobileLabel.textContent = 'Sound On';
+        showToast('Haven harmonic pad enabled', 'aurora');
+      } else {
+        if (state.audio.padTimer) clearInterval(state.audio.padTimer);
+        sidebarBtn.textContent = 'Enable';
+        playerIcon.textContent = '🔇';
+        playerLabel.textContent = 'Ambient Off';
+        mobileLabel.textContent = 'Sound Off';
+        showToast('Ambient audio muted', 'lavender');
+      }
+    }
+
+    function setAudioVolume(val) {
+      const norm = Math.min(1, Math.max(0, Number(val) / 100));
+      state.audio.volume = norm;
+      if (state.audio.masterGain && state.audio.ctx) {
+        state.audio.masterGain.gain.setTargetAtTime(norm * 0.25, state.audio.ctx.currentTime, 0.05);
+      }
+    }
+
+    // =========================================================================
+    // EXPORT & SUB-GALLERY RENDERERS
+    // =========================================================================
+    function exportCurrentAsset() {
+      const canvas = document.getElementById('haven-stage-canvas');
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        const safeName = state.assetTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'haven-creation';
+        link.download = `${safeName}.png`;
+        link.href = dataUrl;
+        link.click();
+        playCelestialChime(783.99);
+        showToast(`Exported "${safeName}.png"`, 'aurora');
+      } catch (err) {
+        showToast('Unable to export canvas in this context', 'rose');
+      }
+    }
+
+    function renderCreationsLibrary() {
+      const grid = document.getElementById('creations-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.creations.map(item => {
+        const preset = STYLE_PRESETS.find(p => p.id === item.stylePreset) || STYLE_PRESETS[0];
+        return `
+          <div class="haven-glass rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-haven-rose/45 transition">
+            <div class="space-y-2.5">
+              <div
+                class="h-32 rounded-xl p-3 flex flex-col justify-between relative overflow-hidden border border-white/10"
+                style="background: linear-gradient(135deg, ${preset.skyTop}, ${preset.skyMid}, ${preset.skyBottom});"
+              >
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                  <span class="px-2 py-0.5 rounded-full bg-black/45 text-haven-rose uppercase">${escapeHtml(item.mode)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-black/45 text-haven-aurora">${escapeHtml(item.aspectRatio)}</span>
+                </div>
+                <div class="flex items-end justify-between">
+                  <span class="text-xs font-serif font-bold text-white drop-shadow">${escapeHtml(item.stylePreset)}</span>
+                  <span class="text-lg">✦</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-sm text-white line-clamp-1">${escapeHtml(item.title)}</h4>
+                <p class="text-xs text-haven-muted line-clamp-2 mt-0.5">${escapeHtml(item.prompt)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-haven-lavender/15 text-xs">
+              <span class="text-[11px] font-mono text-haven-muted">${escapeHtml(item.createdAt)}</span>
+              <button
+                onclick="loadCreationIntoStage('${item.id}')"
+                class="px-3 py-1.5 rounded-lg bg-haven-lavender/20 hover:bg-haven-lavender/30 text-white font-semibold transition"
+              >
+                Load into YouTube Stage
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderImageLabGallery() {
+      const gallery = document.getElementById('imagelab-gallery');
+      if (!gallery) return;
+
+      const samples = [
+        {
+          title: 'Moonlit Sanctuary Over Rosewater Clouds',
+          preset: 'Dreamy Haven',
+          prompt: 'Moonlit sanctuary floating over rosewater clouds with aurora ribbons and glowing lotus lanterns'
+        },
+        {
+          title: 'Glass Greenhouse in Twilight Mist',
+          preset: 'Glassmorphism 3D',
+          prompt: 'Floating glass greenhouse suspended in twilight mist with bioluminescent ferns and twin moons'
+        },
+        {
+          title: 'Rosewater Arches & Starlight',
+          preset: 'Celestial Watercolor',
+          prompt: 'Rosewater clouds drifting through ancient lavender arches under a starry aurora sky'
+        },
+        {
+          title: 'Seafoam Constellations Lagoon',
+          preset: 'Neon Mirage',
+          prompt: 'Surreal seafoam tide reflecting crystal constellations and drifting paper lanterns'
+        }
+      ];
+
+      gallery.innerHTML = samples.map((s, idx) => {
+        const p = STYLE_PRESETS.find(x => x.id === s.preset) || STYLE_PRESETS[0];
+        return `
+          <div class="haven-glass rounded-2xl p-4 space-y-3">
+            <div
+              class="h-36 rounded-xl p-3 flex flex-col justify-between border border-white/10"
+              style="background: radial-gradient(circle at 75% 30%, ${hexToRgba(p.secondary, 0.45)}, transparent 55%), linear-gradient(155deg, ${p.skyTop}, ${p.skyMid}, ${p.skyBottom});"
+            >
+              <span class="self-start text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/45 text-haven-lavender">${escapeHtml(s.preset)}</span>
+              <span class="self-end text-xl">🌙</span>
+            </div>
+            <h4 class="font-semibold text-sm text-white">${escapeHtml(s.title)}</h4>
+            <p class="text-xs text-haven-muted line-clamp-2">${escapeHtml(s.prompt)}</p>
+            <button
+              onclick="switchView('stage'); runFreeGeneration(${JSON.stringify(s.prompt)}, 'image', ${JSON.stringify(s.preset)});"
+              class="w-full py-2 rounded-xl bg-haven-rose/20 hover:bg-haven-rose/30 text-haven-rose text-xs font-semibold transition"
+            >
+              Render in Stage (Seed #${150 + idx * 45})
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Keyboard shortcut: Space toggles play/pause when not typing in an input/textarea/select
+    window.addEventListener('keydown', e => {
+      const tag = e.target.tagName;
+      if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        togglePlayPause();
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initStarfield();
+      renderStylePresets();
+      renderMoodTags();
+      setAspectRatio('16:9');
+      setGenerationMode('video');
+      updateCounters();
+      renderCreationsLibrary();
+      renderImageLabGallery();
+      switchView('stage');
+      syncPlayPauseUI();
+      updateTimelineDOM();
+      requestAnimationFrame(animationFrameLoop);
+    });
+  </script>
+</body>
+</html>
